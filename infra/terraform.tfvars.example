@@ -1,0 +1,17 @@
+# Skopiuj do terraform.tfvars i uzupełnij. terraform.tfvars jest w .gitignore.
+
+subscription_id       = "edbfc6d7-0fce-4113-92ff-5e0fb0f97e98"
+databricks_account_id = "00000000-0000-0000-0000-000000000000"
+
+github_owner = "pawel-kozlowski-datumo"
+github_repo  = "databricks-api-demo"
+
+# Dla repo utworzonego po 15.07.2026 (format niezmienny claimu `sub`):
+#   gh api repos/twoj-login/databricks-api-demo --jq '.owner.id, .id'
+github_owner_id = ""
+github_repo_id  = ""
+
+# project_name   = "dbx-api-demo"
+# location       = "westeurope"
+# databricks_sku = "premium"   # albo "trial"
+# catalog_name   = ""          # puste = katalog workspace'u

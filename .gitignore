@@ -1,0 +1,20 @@
+# Terraform
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/terraform.tfvars
+infra/.terraform.lock.hcl.bak
+infra/.terraform.lock.hcl
+*.tfplan
+
+# Databricks bundle
+.databricks/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+spark-warehouse/
+metastore_db/
+derby.log

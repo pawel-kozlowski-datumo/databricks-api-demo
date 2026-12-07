@@ -1,0 +1,8 @@
+resources:
+  volumes:
+    raw:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.wine.name}
+      name: raw
+      volume_type: MANAGED
+      comment: Surowe pliki CSV (landing zone). Wgrywane przez Files API – scripts/upload_wine_data.sh.

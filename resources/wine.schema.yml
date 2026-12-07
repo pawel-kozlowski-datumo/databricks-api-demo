@@ -1,0 +1,7 @@
+resources:
+  schemas:
+    wine:
+      catalog_name: ${var.catalog}
+      name: wine_quality_${bundle.target}
+      comment: Demo Wine Quality – schemat zarządzany przez bundle (target ${bundle.target}).
+      

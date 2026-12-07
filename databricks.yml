@@ -1,0 +1,40 @@
+# Declarative Automation Bundle (dawniej: Databricks Asset Bundle).
+# Cała definicja jobów i schematów żyje w repo, a `databricks bundle deploy`
+# zamienia ją na wywołania REST API (Jobs API, Workspace API, Unity Catalog API).
+bundle:
+  name: databricks_api_demo
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Katalog Unity Catalog (output `catalog_name` z Terraform).
+    default: wine_quality_demo
+
+targets:
+  # Wariant „mały projekt”: jeden workspace, dwa targety.
+  # W większym projekcie dev i prod różniłyby się tylko `workspace.host`.
+
+  sandbox:
+    default: true
+    workspace:
+      host: https://adb-7405604850724897.17.azuredatabricks.net
+    resources:
+      schemas:
+        wine:
+          name: pk_sandbox_wine_quality
+
+  dev:
+    workspace:
+      host: https://adb-7405604850724897.17.azuredatabricks.net
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    permissions:
+      - service_principal_name: <prod-sp-application-id>
+        level: CAN_MANAGE
+      - group_name: users
+        level: CAN_VIEW

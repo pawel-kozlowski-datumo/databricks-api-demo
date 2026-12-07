@@ -1,0 +1,57 @@
+# CI dla pull requestów:
+#   1. testy jednostkowe (bez Databricks, szybko i za darmo),
+#   2. walidacja bundle'a + deploy na dev + uruchomienie joba jako test integracyjny.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  id-token: write   # potrzebne do pobrania tokenu OIDC (workload identity federation)
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -v
+
+  deploy-dev:
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    environment: dev   # => claim sub = repo:...:environment:dev => SP dla dev
+    concurrency:
+      group: databricks-dev
+      cancel-in-progress: false
+    env:
+      DATABRICKS_AUTH_TYPE: github-oidc
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ vars.DATABRICKS_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+
+      - name: Kto jestem? (sprawdzenie uwierzytelnienia)
+        run: databricks current-user me --output json | jq '{userName, displayName}'
+
+      - name: Validate
+        run: databricks bundle validate -t dev
+
+      - name: Deploy
+        run: databricks bundle deploy -t dev
+
+      - name: Wgraj dane Wine Quality do Volume (Files API)
+        run: bash scripts/upload_wine_data.sh dev
+
+      - name: Integration test – uruchom job i poczekaj na wynik
+        run: databricks bundle run wine_quality_pipeline -t dev

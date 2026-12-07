@@ -1,0 +1,46 @@
+# Diagnostyka federacji OIDC. Uruchom ręcznie (Actions -> OIDC debug -> Run workflow).
+# Pokazuje claimy `sub` i `aud` z tokenu GitHub (sam token NIE jest wypisywany),
+# a potem próbuje zalogować się do Databricks jako service principal.
+name: OIDC debug
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: GitHub Environment
+        type: choice
+        options: [dev, prod]
+        default: dev
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      DATABRICKS_AUTH_TYPE: github-oidc
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ vars.DATABRICKS_CLIENT_ID }}
+    steps:
+      - name: Claimy tokenu OIDC
+        run: |
+          python3 - <<'EOF'
+          import base64, json, os, urllib.request
+          req = urllib.request.Request(
+              os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"],
+              headers={"Authorization": f"Bearer {os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']}"},
+          )
+          token = json.load(urllib.request.urlopen(req))["value"]
+          payload = token.split(".")[1]
+          claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+          for key in ("sub", "aud", "repository", "environment", "ref"):
+              print(f"{key:12} {claims.get(key)}")
+          EOF
+
+      - uses: databricks/setup-cli@main
+
+      - name: Logowanie do Databricks
+        run: databricks current-user me --output json | jq '{userName, displayName}'
