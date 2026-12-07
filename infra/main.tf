@@ -67,10 +67,13 @@ resource "databricks_service_principal_federation_policy" "github" {
   policy_id            = "github-actions-${each.key}"
   description          = "GitHub Actions: ${var.github_owner}/${var.github_repo}, environment ${each.key}"
 
-  oidc_policy = {
+    oidc_policy = {
     issuer  = "https://token.actions.githubusercontent.com"
     subject = "${local.github_repo_subject}:environment:${each.key}"
-    # audiences pominięte => domyślnie ID konta Databricks (rekomendacja Databricks)
+    audiences = [
+      "https://${azurerm_databricks_workspace.this.workspace_url}/oidc/v1/token",
+      var.databricks_account_id,
+    ]
   }
 }
 
