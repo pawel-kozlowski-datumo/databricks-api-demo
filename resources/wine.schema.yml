@@ -3,5 +3,10 @@ resources:
     wine:
       catalog_name: ${var.catalog}
       name: wine_quality_${bundle.target}
-      comment: Demo Wine Quality – schemat zarządzany przez bundle (target ${bundle.target}).
-      
+      comment: Schemat demo Wine Quality zarządzany przez bundle (target ${bundle.target}).
+      grants:
+        - principal: account users   # wbudowana grupa wszystkich użytkowników konta Databricks
+          privileges:
+            - USE_SCHEMA    # widoczność schematu i dostęp do obiektów w nim
+            - SELECT        # odczyt tabel i widoków
+            - READ_VOLUME   # odczyt plików w volume

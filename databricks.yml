@@ -34,7 +34,7 @@ targets:
     workspace:
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
     permissions:
-      - service_principal_name: <prod-sp-application-id>
+      - service_principal_name: ea149126-eacb-4a15-839c-5a01939c2eb6
         level: CAN_MANAGE
       - group_name: users
         level: CAN_VIEW
