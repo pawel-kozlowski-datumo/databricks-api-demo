@@ -29,7 +29,7 @@ NUMERIC_COLUMNS = [
 QUALITY_RULES = {
     "quality_in_range": "quality BETWEEN 0 AND 10",
     "ph_in_range": "ph BETWEEN 0 AND 14",
-    "alcohol_in_range": "alcohol > 0 AND alcohol < 25",
+    "alcohol_in_range": "alcohol > 0 AND alcohol < 12",
     "density_positive": "density > 0",
     "known_wine_type": "wine_type IN ('red', 'white')",
 }
