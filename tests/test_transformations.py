@@ -125,3 +125,12 @@ def test_alcohol_bands_share_of_good_wines(spark):
     assert rows["e: >=13%"].wines == 2
     assert rows["e: >=13%"].share_good == 0.5
     assert rows["e: >=13%"].avg_quality == 7.0
+
+
+def test_negative_residual_sugar_goes_to_quarantine(spark):
+    df = spark.createDataFrame([wine(), wine(residual_sugar=-1.0)])
+
+    valid, quarantine = apply_quality_rules(df)
+
+    assert valid.count() == 1
+    assert quarantine.first().failed_rules == ["residual_sugar_non_negative"]

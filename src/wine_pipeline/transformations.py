@@ -32,6 +32,7 @@ QUALITY_RULES = {
     "alcohol_in_range": "alcohol > 0 AND alcohol < 25",
     "density_positive": "density > 0",
     "known_wine_type": "wine_type IN ('red', 'white')",
+    "residual_sugar_non_negative": "residual_sugar >= 0",
 }
 
 GOOD_WINE_THRESHOLD = 7
