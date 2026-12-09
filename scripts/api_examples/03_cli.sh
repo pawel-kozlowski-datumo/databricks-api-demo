@@ -17,4 +17,4 @@ for schema in $(databricks schemas list "$CATALOG" --output json | jq -r '.[].na
 done
 
 echo "== Bundle: co jest wdrożone na dev"
-databricks bundle summary -t dev
+databricks bundle summary -t sandbox
