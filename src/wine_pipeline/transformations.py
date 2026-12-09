@@ -34,7 +34,7 @@ QUALITY_RULES = {
     "known_wine_type": "wine_type IN ('red', 'white')",
 }
 
-GOOD_WINE_THRESHOLD = 7
+GOOD_WINE_THRESHOLD = 8
 
 
 # --- bronze ---------------------------------------------------------------
